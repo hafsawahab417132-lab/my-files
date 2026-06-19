@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - City Care Hospital</title>
+    
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+            min-height: 100vh;
+            padding: 30px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        /* Main Dashboard Layout Container */
+        .dashboard-container {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 900px;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Header Section */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .dashboard-header h1 {
+            color: #0369a1;
+            font-size: 24px;
+        }
+
+        .dashboard-header span {
+            color: #0ea5e9;
+            font-weight: bold;
+        }
+
+        /* Logout Button */
+        .logout-btn {
+            background-color: #ef4444;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background-color: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        /* Main Grid: Form aur List side by side dikhane ke liye */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Add Doctor Section */
+        .add-doctor-section h2, .list-section h2 {
+            color: #1e293b;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+            background-color: #f8fafc;
+        }
+
+        .input-field:focus {
+            border-color: #0ea5e9;
+            background-color: #fff;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+        }
+
+        /* Doctors List Table Section */
+        .table-wrapper {
+            background-color: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background-color: #0ea5e9;
+            color: white;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+            color: #334155;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+        .delete-btn {
+            background-color: #fee2e2;
+            color: #ef4444;
+            border: 1px solid #fca5a5;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .delete-btn:hover {
+            background-color: #ef4444;
+            color: white;
+        }
+
+        .no-data {
+            text-align: center;
+            color: #64748b;
+            padding: 20px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        
+        <div class="dashboard-header">
+            <h1>City Care Portal | <span id="adminName">Admin</span> Dashboard</h1>
+            <button class="logout-btn" onclick="logoutHandler()">Logout</button>
+        </div>
+
+        <div class="dashboard-grid">
+            
+            <div class="add-doctor-section">
+                <h2>Add New Doctor</h2>
+                <input type="text" id="docName" class="input-field" placeholder="Doctor's Full Name">
+                <input type="email" id="docEmail" class="input-field" placeholder="Doctor's Email Address">
+                <button class="submit-btn" onclick="addDoctorHandler()">Add Doctor</button>
+            </div>
+
+            <div class="list-section">
+                <h2>Registered Doctors List</h2>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="doctorsTableBody">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+<script>
+    var usersList = JSON.parse(localStorage.getItem("users")) || [];
+    var currentUser = JSON.parse(localStorage.getItem("currentUser"));
+    if (!currentUser) {
+       
+        window.location.href = "login.html";
+    } else if (currentUser.userRole !== "Admin") {
+   
+        alert("Access Denied! You are not authorized to view this page.");
+        
+       
+        if (currentUser.userRole === "Doctor") {
+            window.location.href = "doctor-dashboard.html";
+        } else if (currentUser.userRole === "Receptionist") {
+            window.location.href = "receptionist-dashboard.html";
+        } else {
+            window.location.href = "login.html";
+        }
+    } else {
+        document.getElementById("adminName").innerText = currentUser.userFullName;
+    }
+    function renderDoctors() {
+        var tableBody = document.getElementById("doctorsTableBody");
+        tableBody.innerHTML = ""; 
+        var doctorsList = usersList.filter(function(item) {
+            return item.userRole === "Doctor";
+        });
+
+        if (doctorsList.length === 0) {
+            tableBody.innerHTML = "<tr><td colspan='3' class='no-data'>No doctors registered yet.</td></tr>";
+            return;
+        }
+        doctorsList.forEach(function(doctor) {
+            var row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${doctor.userFullName}</td>
+                <td>${doctor.userEmail}</td>
+                <td><button class="delete-btn" onclick="deleteDoctorHandler(${doctor.id})">Delete</button></td>
+            `;
+
+            tableBody.appendChild(row);
+        });
+    }
+    function addDoctorHandler() {
+        var docName = document.getElementById("docName");
+        var docEmail = document.getElementById("docEmail");
+
+        if (docName.value.trim() == "" || docEmail.value.trim() == "") {
+            swal({
+                title: "Fields Required",
+                text: "Please fill out Doctor's Name and Email.",
+                icon: "warning",
+                button: "OK"
+            });
+            return;
+        }
+      var email = userEmail.value.trim();
+if (!email.includes("@") || !email.endsWith(".com")) {
+    swal({
+        title: "Invalid Email",
+        text: "Please enter a valid email address containing @ and ending with .com",
+        icon: "warning",
+        button: "OK",
+    });
+    return;
+}
+        var isEmailExist = usersList.find(function(item) {
+            return item.userEmail === docEmail.value.trim();
+        });
+
+        if (isEmailExist) {
+            swal({
+                title: "Duplicate Email",
+                text: "This email is already registered in the system!",
+                icon: "error",
+                button: "OK"
+            });
+            return;
+        }
+
+        var newDoctorObj = {
+            id: new Date().getTime(),
+            userFullName: docName.value.trim(),
+            userEmail: docEmail.value.trim(),
+            userPassword: "doctor123",
+            userRole: "Doctor" 
+        };
+        usersList.push(newDoctorObj);
+        localStorage.setItem("users", JSON.stringify(usersList));
+
+        swal({
+            title: "Doctor Added",
+            text: docName.value + " has been successfully registered!",
+            icon: "success",
+            button: "Awesome"
+        });
+        docName.value = "";
+        docEmail.value = "";
+        renderDoctors();
+    }
+    function deleteDoctorHandler(doctorId) {
+        swal({
+            title: "Are you sure?",
+            text: "This doctor will be permanently removed from the system!",
+            icon: "warning",
+            buttons: true,
+            dangerMode: true,
+        }).then(function(willDelete) {
+            if (willDelete) {
+                usersList = usersList.filter(function(item) {
+                    return item.id !== doctorId;
+                });
+
+                localStorage.setItem("users", JSON.stringify(usersList));
+                
+                swal("Poof! Doctor has been deleted!", {
+                    icon: "success",
+                });
+
+                renderDoctors();
+            }
+        });
+    }
+    function logoutHandler() {
+        localStorage.removeItem("currentUser"); 
+        window.location.href = "login.html";
+    }
+    renderDoctors();
+</script>
+                  
+</body> 
+</html>

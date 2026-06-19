@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - City Care Hospital</title>
+    
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-container {
+            background-color: #ffffff;
+            padding: 40px 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+        }
+
+        .login-container h1 {
+            color: #0369a1;
+            font-size: 28px;
+            margin-bottom: 8px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .login-container p {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s ease;
+            color: #334155;
+            background-color: #f8fafc;
+        }
+
+        .input-field:focus {
+            border-color: #0ea5e9;
+            background-color: #fff;
+            box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.15);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 8px;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(14, 165, 233, 0.4);
+            background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .form-footer {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .form-footer a {
+            color: #0ea5e9;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .form-footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-container">
+        <h1>Login</h1>
+        <p>Welcome back! Please login to your account</p>
+        
+        <input type="email" id="loginEmail" class="input-field" placeholder="Email Address" required>
+        <input type="password" id="loginPassword" class="input-field" placeholder="Password" required>
+        
+        <button id="loginBtn" class="login-btn" onclick="loginHandler()">Login</button>
+
+        <div class="form-footer">
+            Don't have an account? <a href="signup.html">Sign Up here</a>
+        </div>
+    </div>
+
+<script>
+function loginHandler() {
+    var loginEmail = document.getElementById("loginEmail").value.trim();
+    var loginPasswordInput = document.getElementById("loginPassword").value.trim();
+    var userSignupValue = JSON.parse(localStorage.getItem("userSignup")) || [];
+    
+    var foundUser = userSignupValue.find(function(item) {
+        return item.userEmail === loginEmail;
+    });
+
+    if (!foundUser) {
+        swal("Error", "This email is not registered!", "error");
+        return;
+    }
+
+    if (foundUser.userPasword === loginPasswordInput) {
+        localStorage.setItem("currentUser", JSON.stringify(foundUser));
+        
+        swal("Welcome!", "Login Successful!", "success").then(function() {
+            var role = foundUser.userRole;
+            if (role === "Admin") {
+                window.location.href = "admin-dashboard.html"; 
+            } else if (role === "Doctor") {
+                window.location.href = "doctor-dashboard.html"; 
+            } else if (role === "Receptionist") {
+                window.location.href = "book-appointments.html";
+            } else {
+              
+                window.location.href = "book-appointments.html";
+            }
+        });
+
+    } else {
+        swal("Error", "Incorrect Password! Please try again.", "error");
+    }
+}
+</script>
+                  
+</body> 
+</html>

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Registration & Appointments - City Care Hospital</title>
+    
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+            min-height: 100vh;
+            padding: 30px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .main-container {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 950px;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            color: #0369a1;
+            font-size: 24px;
+        }
+
+        .page-header span {
+            color: #0ea5e9;
+            font-weight: bold;
+        }
+        .logout-btn {
+            background-color: #ef4444;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background-color: #dc2626;
+        }
+        .form-section {
+            margin-bottom: 35px;
+            background-color: #f8fafc;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .form-section h2, .table-section h2 {
+            color: #1e293b;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+            background-color: #fff;
+        }
+
+        .input-field:focus {
+            border-color: #0ea5e9;
+        }
+
+        .submit-btn {
+            grid-column: span 2;
+            padding: 12px;
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .submit-btn {
+                grid-column: span 1;
+            }
+        }
+
+        .submit-btn:hover {
+            background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+        }
+        .table-wrapper {
+            background-color: #fff;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background-color: #0ea5e9;
+            color: white;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+            color: #334155;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .no-data {
+            text-align: center;
+            color: #64748b;
+            padding: 25px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        
+        <div class="page-header">
+            <h1>City Care | <span id="receptionistName">Receptionist</span> Panel Center 🏥</h1>
+            <button class="logout-btn" onclick="logoutHandler()">Logout</button>
+        </div>
+
+        <div class="form-section">
+            <h2>Add New Patient & Book Appointment</h2>
+            <div class="form-grid">
+                <input type="text" id="pName" class="input-field" placeholder="Patient's Full Name">
+                <input type="number" id="pAge" class="input-field" placeholder="Patient's Age">
+                
+                <select id="pGender" class="input-field">
+                    <option value="">Select Gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
+                
+                <input type="text" id="pContact" class="input-field" placeholder="Contact Number">
+                
+                <select id="pDoctor" class="input-field">
+                    <option value="">Select Assigned Doctor</option>
+                </select>
+
+                <input type="date" id="pDate" class="input-field">
+                <select id="pSlot" class="input-field">
+                    <option value="">Select Time Slot</option>
+                    <option value="10:00 AM">10:00 AM</option>
+                    <option value="11:30 AM">11:30 AM</option>
+                    <option value="02:00 PM">02:00 PM</option>
+                    <option value="04:30 PM">04:30 PM</option>
+                </select>
+                
+                <button class="submit-btn" onclick="addPatientHandler()">Register Patient & Appointment</button>
+            </div>
+        </div>
+
+        <div class="table-section">
+            <h2>All Registered Appointments List</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Patient ID</th>
+                            <th>Patient Name</th>
+                            <th>Doctor Email</th>
+                            <th>Date</th>
+                            <th>Time Slot</th>
+                        </tr>
+                    </thead>
+                    <tbody id="patientsTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+<script>
+    var currentUser = JSON.parse(localStorage.getItem("currentUser"));
+    var registeredPatientsList = JSON.parse(localStorage.getItem("patients")) || [];
+    var appointmentsList = JSON.parse(localStorage.getItem("appointments")) || [];
+    var allUsers = JSON.parse(localStorage.getItem("users")) || [];
+    if (!currentUser) {
+        window.location.href = "login.html";
+    } else if (currentUser.userRole !== "Receptionist") {
+        alert("Access Denied! Only Receptionists are allowed here.");
+        if (currentUser.userRole === "Admin") {
+            window.location.href = "admin-dashboard.html";
+        } else if (currentUser.userRole === "Doctor") {
+            window.location.href = "doctor-dashboard.html";
+        } else {
+            window.location.href = "login.html";
+        }
+    } else {
+        document.getElementById("receptionistName").innerText = currentUser.userFullName;
+    }
+    function loadDoctorsInDropdown() {
+        var doctorSelect = document.getElementById("pDoctor");
+        var doctors = allUsers.filter(function(user) {
+            return user.userRole === "Doctor";
+        });
+
+        doctors.forEach(function(doc) {
+            var option = document.createElement("option");
+            option.value = doc.userEmail;
+            option.innerText = "Dr. " + doc.userFullName;
+            doctorSelect.appendChild(option);
+        });
+    }
+    function renderAppointments() {
+        var tableBody = document.getElementById("patientsTableBody");
+        tableBody.innerHTML = ""; 
+
+        if (appointmentsList.length === 0) {
+            tableBody.innerHTML = "<tr><td colspan='5' class='no-data'>No appointments booked yet.</td></tr>";
+            return;
+        }
+        appointmentsList.forEach(function(app) {
+            tableBody.innerHTML += "<tr>" +
+                "<td>" + app.id + "</td>" +
+                "<td><b>" + app.patientName + "</b></td>" +
+                "<td>" + app.doctorEmail + "</td>" +
+                "<td>" + app.appointmentDate + "</td>" +
+                "<td>" + app.timeSlot + "</td>" +
+            "</tr>";
+        });
+    }
+    function addPatientHandler() {
+        var pName = document.getElementById("pName");
+        var pAge = document.getElementById("pAge");
+        var pGender = document.getElementById("pGender");
+        var pContact = document.getElementById("pContact");
+        var pDoctor = document.getElementById("pDoctor");
+        var pDate = document.getElementById("pDate");
+        var pSlot = document.getElementById("pSlot");
+        if (pName.value.trim() == "" || pAge.value.trim() == "" || pGender.value == "" || 
+            pContact.value.trim() == "" || pDoctor.value == "" || pDate.value == "" || pSlot.value == "") {
+            swal("Error", "Please fill out all fields including Doctor, Date and Slot!", "warning");
+            return;
+        }
+
+        var uniqueId = "p" + new Date().getTime();
+        var newPatientObj = {
+            id: uniqueId,
+            name: pName.value.trim(),
+            age: parseInt(pAge.value.trim()),
+            gender: pGender.value,
+            contact: pContact.value.trim()
+        };
+        registeredPatientsList.push(newPatientObj);
+        localStorage.setItem("patients", JSON.stringify(registeredPatientsList));
+        var newAppointmentObj = {
+            id: uniqueId,
+            patientName: pName.value.trim(),
+            doctorEmail: pDoctor.value,
+            appointmentDate: pDate.value,
+            timeSlot: pSlot.value,
+            status: "Confirmed"
+        };
+        appointmentsList.push(newAppointmentObj);
+        localStorage.setItem("appointments", JSON.stringify(appointmentsList));
+
+        swal("Success", "Patient registered & Appointment booked with selected Doctor!", "success");
+        pName.value = ""; pAge.value = ""; pGender.value = ""; pContact.value = "";
+        pDoctor.value = ""; pDate.value = ""; pSlot.value = "";
+
+        renderAppointments();
+    }
+    function logoutHandler() {
+        localStorage.removeItem("currentUser");
+        window.location.href = "login.html";
+    }
+    loadDoctorsInDropdown();
+    renderAppointments();
+</script>
+   
+</body>
+</html>

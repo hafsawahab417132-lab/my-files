@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - City Care Hospital</title>
+    
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .signup-container {
+            background-color: #ffffff;
+            padding: 40px 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+        }
+        .signup-container h1 {
+            color: #0369a1;
+            font-size: 28px;
+            margin-bottom: 8px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .signup-container p {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+        .input-field, .select-field {
+            width: 100%;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s ease;
+            color: #334155;
+            background-color: #f8fafc;
+        }
+        .input-field:focus, .select-field:focus {
+            border-color: #0ea5e9;
+            background-color: #fff;
+            box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.15);
+        }
+        .select-field {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            background-size: 16px;
+            padding-right: 40px;
+        }
+        .signup-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 8px;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+        }
+        .signup-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(14, 165, 233, 0.4);
+            background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+        }
+
+        .signup-btn:active {
+            transform: translateY(0);
+        }
+        .form-footer {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .form-footer a {
+            color: #0ea5e9;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .form-footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="signup-container">
+        <h1>Sign Up</h1>
+        <p>Create your City Care account</p>
+        
+        <input type="text" id="userFullName" class="input-field" placeholder="Full Name" required>
+        <input type="email" id="userEmail" class="input-field" placeholder="Email Address" required>
+        <input type="password" id="userPasword" class="input-field" placeholder="Password" required>
+        <input type="password" id="userConfirmPassword" class="input-field" placeholder="Confirm Password" required>
+        
+        <select id="userRole" class="select-field">
+            <option value="Admin">Admin</option>
+            <option value="Doctor">Doctor</option>
+            <option value="Receptionist">Receptionist</option>
+        </select>
+
+        <button id="signupBtn" class="signup-btn" onclick="signupHandler()">Sign Up</button>
+
+        <div class="form-footer">
+            Already have an account? <a href="login.html">Login here</a>
+        </div>
+    </div>
+
+<script>
+    var userSignupValue = JSON.parse(localStorage.getItem("userSignup")) || [];
+
+    function signupHandler() {
+        var userFullName = document.getElementById("userFullName");
+        var userEmail = document.getElementById("userEmail");
+        var userPasword = document.getElementById("userPasword");
+        var userConfirmPassword = document.getElementById("userConfirmPassword");
+        var userRole = document.getElementById("userRole");
+        if (userFullName.value.trim() == "" || userEmail.value.trim() == "" || userPasword.value.trim() == "" || userConfirmPassword.value.trim() == "") {
+            swal({
+                title: "Required Fields",
+                text: "Please fill out all required fields to proceed.",
+                icon: "warning",
+                button: "OK",
+            });
+            return;
+        }
+       
+      var email = userEmail.value.trim();
+
+if (!email.includes("@") || !email.endsWith(".com")) {
+    swal({
+        title: "Invalid Email",
+        text: "Please enter a valid email address containing @ and ending with .com",
+        icon: "warning",
+        button: "OK",
+    });
+    return;
+}
+        if (userPasword.value.length < 8) {
+            swal({
+                title: "Weak Password",
+                text: "Your password should be greater than 8 characters.",
+                icon: "warning",
+                button: "OK",
+            });
+            return;
+        }
+        
+        if (userPasword.value !== userConfirmPassword.value) {
+            swal({
+                title: "Mismatch",
+                text: "Password and Confirm Password do not match!",
+                icon: "error",
+                button: "Try Again",
+            });
+            return;
+        }
+        var isEmailExist = userSignupValue.find(function(item) {
+            return item.userEmail === userEmail.value;
+        });
+
+        if (isEmailExist) {
+            swal({
+                title: "Duplicate Email",
+                text: "This email already exists! Please use a different one.",
+                icon: "error",
+                button: "OK",
+            });
+            return;
+        }
+        var userObj = {
+            id: new Date().getTime(),
+            userFullName: userFullName.value,
+            userEmail: userEmail.value,
+            userPasword: userPasword.value,
+            userRole: userRole.value
+        };
+
+        userSignupValue.push(userObj);
+        localStorage.setItem("userSignup", JSON.stringify(userSignupValue));
+        swal({
+            title: "Success!",
+            text: "Signup Successful! Welcome to City Care.",
+            icon: "success",
+            button: "Go to Login",
+        }).then(function() {
+            window.location.href = "login.html"; 
+        });
+    }
+</script>
+                  
+</body> 
+</html>

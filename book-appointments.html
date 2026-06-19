@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Appointments - City Care Hospital</title>
+    
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+            min-height: 100vh;
+            padding: 30px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .main-container {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 950px;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            color: #0369a1;
+            font-size: 24px;
+        }
+        .form-section {
+            margin-bottom: 35px;
+            background-color: #f8fafc;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .form-section h2, .table-section h2 {
+            color: #1e293b;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+            background-color: #fff;
+        }
+
+        .input-field:focus {
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+        }
+        .input-error {
+            border-color: #ef4444 !important;
+        }
+
+        .error-msg {
+            color: #ef4444;
+            font-size: 12px;
+            margin-top: -10px;
+            margin-bottom: 5px;
+            display: none;
+        }
+
+        .submit-btn {
+            grid-column: span 3;
+            padding: 12px;
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .submit-btn {
+                grid-column: span 1;
+            }
+        }
+        .submit-btn:hover {
+            background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+            transform: translateY(-1px);
+        }
+        .search-container {
+            margin-bottom: 15px;
+            max-width: 300px;
+        }
+        .table-wrapper {
+            background-color: #fff;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background-color: #0ea5e9;
+            color: white;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+            color: #334155;
+            transition: background-color 0.2s ease;
+        }
+        tr:hover td {
+            background-color: #f0f9ff;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+        .status-select {
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            border: 1px solid #cbd5e1;
+            outline: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .status-Pending { background-color: #ffedd5; color: #c2410c; }
+        .status-Confirmed { background-color: #dcfce7; color: #15803d; }
+        .status-Done { background-color: #f1f5f9; color: #475569; }
+        .no-data {
+            text-align: center;
+            color: #64748b;
+            padding: 35px;
+            font-style: italic;
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        
+        <div class="page-header">
+            <h1>Appointment Management System Center 🗓️</h1>
+        </div>
+
+        <div class="form-section">
+            <h2>Book a New Appointment</h2>
+            <div class="form-grid">
+                
+                <div>
+                    <select id="appPatient" class="input-field" onchange="clearValidationError(this)">
+                        <option value="">-- Select Patient --</option>
+                    </select>
+                </div>
+
+                <div>
+                    <select id="appDoctor" class="input-field" onchange="clearValidationError(this)">
+                        <option value="">-- Select Doctor --</option>
+                    </select>
+                </div>
+
+                <div>
+                    <input type="date" id="appDate" class="input-field" onchange="clearValidationError(this)">
+                </div>
+
+                <div>
+                    <select id="appSlot" class="input-field" onchange="clearValidationError(this)">
+                        <option value="">-- Select Time Slot --</option>
+                        <option value="10:00 AM">10:00 AM</option>
+                        <option value="11:30 AM">11:30 AM</option>
+                        <option value="02:00 PM">02:00 PM</option>
+                        <option value="04:30 PM">04:30 PM</option>
+                    </select>
+                </div>
+
+                <button class="submit-btn" onclick="bookAppointmentHandler()">Book Appointment</button>
+            </div>
+        </div>
+
+        <div class="table-section">
+            <h2>Appointments Master List</h2>
+            <div class="search-container">
+                <input type="text" id="tableSearch" class="input-field" placeholder="🔍 Search patient by name..." onkeyup="renderAppointmentsTable()">
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Patient Name</th>
+                            <th>Doctor Email/Name</th>
+                            <th>Date & Time Slot</th>
+                            <th>Status Control</th>
+                        </tr>
+                    </thead>
+                    <tbody id="appointmentsTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+<script>
+    var currentUser = JSON.parse(localStorage.getItem("currentUser"));
+    var patientsList = JSON.parse(localStorage.getItem("patients")) || [];
+    var usersList = JSON.parse(localStorage.getItem("userSignup")) || [];
+    var appointmentsList = JSON.parse(localStorage.getItem("appointments")) || [];
+
+    if (!currentUser) {
+        window.location.href = "login.html";
+    } else if (currentUser.userRole !== "Receptionist" && currentUser.userRole !== "Admin") {
+        alert("Access Denied! You don't have permission to manage appointments.");
+        window.location.href = "login.html";
+    }
+
+    var today = new Date();
+    var yyyy = today.getFullYear();
+    var mm = today.getMonth() + 1;
+    var dd = today.getDate();
+    if (mm < 10) mm = '0' + mm;
+    if (dd < 10) dd = '0' + dd;
+    var formattedToday = yyyy + '-' + mm + '-' + dd;
+    document.getElementById("appDate").setAttribute("min", formattedToday);
+
+    function populateDropdowns() {
+        var patientSelect = document.getElementById("appPatient");
+        var doctorSelect = document.getElementById("appDoctor");
+
+        patientSelect.innerHTML = "<option value=''>-- Select Patient --</option>";
+        doctorSelect.innerHTML = "<option value=''>-- Select Doctor --</option>";
+
+        if (patientsList && patientsList.length > 0) {
+            patientsList.forEach(function(p) {
+                patientSelect.innerHTML += "<option value='" + p.id + "'>" + p.name + "</option>";
+            });
+        }
+
+        if (usersList && usersList.length > 0) {
+            usersList.forEach(function(u) {
+                var roleMatch = false;
+                if (u.userRole && u.userRole.toLowerCase() === "doctor") { roleMatch = true; }
+                if (u.role && u.role.toLowerCase() === "doctor") { roleMatch = true; }
+
+                if (roleMatch) {
+                    var docName = "Unknown Doctor";
+                    if (u.userFullName) { docName = u.userFullName; }
+                    else if (u.fullName) { docName = u.fullName; }
+                    else if (u.name) { docName = u.name; }
+                    else if (u.username) { docName = u.username; }
+                    
+                    var docEmail = u.userEmail || u.email || u.id || "no-email";
+
+                    doctorSelect.innerHTML += "<option value='" + docEmail + "'>Dr. " + docName + "</option>";
+                }
+            });
+        }
+    }
+
+    function renderAppointmentsTable() {
+        var tableBody = document.getElementById("appointmentsTableBody");
+        var searchQuery = document.getElementById("tableSearch").value.toLowerCase().trim();
+        tableBody.innerHTML = "";
+
+        var filteredAppointments = appointmentsList.filter(function(app) {
+            return app.patientName.toLowerCase().indexOf(searchQuery) !== -1;
+        });
+
+        if (filteredAppointments.length === 0) {
+            tableBody.innerHTML = "<tr><td colspan='4' class='no-data'>No matching appointment records found.</td></tr>";
+            return;
+        }
+
+        filteredAppointments.forEach(function(app) {
+            var currentSlot = app.timeSlot ? " (" + app.timeSlot + ")" : "";
+            var displayDate = app.appointmentDate || app.date || "No Date";
+
+            tableBody.innerHTML += "<tr>" +
+                "<td><b>" + app.patientName + "</b></td>" +
+                "<td>" + app.doctorEmail + "</td>" +
+                "<td>" + displayDate + currentSlot + "</td>" +
+                "<td>" +
+                    "<select class='status-select status-" + app.status + "' onchange='updateStatusHandler(\"" + app.id + "\", this)'>" +
+                        "<option value='Pending'" + (app.status === 'Pending' ? ' selected' : '') + ">Pending</option>" +
+                        "<option value='Confirmed'" + (app.status === 'Confirmed' ? ' selected' : '') + ">Confirmed</option>" +
+                        "<option value='Done'" + (app.status === 'Done' ? ' selected' : '') + ">Done</option>" +
+                    "</select>" +
+                "</td>" +
+            "</tr>";
+        });
+    }
+
+    function bookAppointmentHandler() {
+        var pSelect = document.getElementById("appPatient");
+        var dSelect = document.getElementById("appDoctor");
+        var dInput = document.getElementById("appDate");
+        var sSelect = document.getElementById("appSlot");
+
+        var hasError = false;
+        pSelect.classList.remove("input-error");
+        dSelect.classList.remove("input-error");
+        dInput.classList.remove("input-error");
+        sSelect.classList.remove("input-error");
+
+        if (pSelect.value === "") { pSelect.classList.add("input-error"); hasError = true; }
+        if (dSelect.value === "") { dSelect.classList.add("input-error"); hasError = true; }
+        if (dInput.value === "") { dInput.classList.add("input-error"); hasError = true; }
+        if (sSelect.value === "") { sSelect.classList.add("input-error"); hasError = true; }
+
+        if (hasError) {
+            swal("Validation Error", "Please fill out all highlighted empty selection fields!", "error");
+            return;
+        }
+
+        var selectedPatient = patientsList.find(function(p) { return p.id === pSelect.value; });
+        var selectedDoctor = usersList.find(function(u) { return (u.userEmail || u.email) === dSelect.value; });
+
+        var newAppointment = {
+            id: "a" + new Date().getTime(),
+            patientId: pSelect.value,
+            patientName: selectedPatient.name,
+            doctorEmail: dSelect.value,
+            doctorName: selectedDoctor ? (selectedDoctor.userFullName || selectedDoctor.name) : "Doctor",
+            appointmentDate: dInput.value,
+            timeSlot: sSelect.value,
+            status: "Pending"
+        };
+
+        appointmentsList.push(newAppointment);
+        localStorage.setItem("appointments", JSON.stringify(appointmentsList));
+        swal("Success", "New patient appointment structured & saved cleanly!", "success");
+
+        pSelect.value = ""; dSelect.value = ""; dInput.value = ""; sSelect.value = "";
+        renderAppointmentsTable();
+    }
+
+    function clearValidationError(element) {
+        element.classList.remove("input-error");
+    }
+
+    function updateStatusHandler(appointmentId, selectDropdownElement) {
+        var chosenStatus = selectDropdownElement.value;
+
+        appointmentsList.forEach(function(app) {
+            if (app.id === appointmentId) {
+                app.status = chosenStatus;
+            }
+        });
+
+        localStorage.setItem("appointments", JSON.stringify(appointmentsList));
+        selectDropdownElement.className = "status-select status-" + chosenStatus;
+
+        swal("Status Updated", "Status tracking updated to: " + chosenStatus, "success");
+    }
+
+    populateDropdowns();
+    renderAppointmentsTable();
+</script>
+
+</body>
+</html>
